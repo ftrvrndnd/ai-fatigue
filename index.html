@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Fatigue Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, gentle, accessible: a survey that can be listened to
+   IDEA a soft grainy glow, like the reference: lavender sky, pink haze, blue base, warm light
+   PICTURE the full-page glow field itself, with one frosted card floating in it
+   COLOUR lavender #c9bfd9, pink #e9b3c3, periwinkle #6f84c8, warm yellow #f7dc8c, coral #ee8a74, ink #2a2440
+   TYPE Lexend for headings, Atkinson Hyperlegible for text (both built for easy reading)
+   LAYOUT one calm column, one section per screen, speaker button beside every question */
+:root{color-scheme:light dark;--ink:light-dark(#2a2440,#f1ecfa);--soft:light-dark(#5b5374,#c9c0dd);--card:light-dark(rgba(255,255,255,.72),rgba(36,30,58,.74));--line:light-dark(rgba(42,36,64,.14),rgba(241,236,250,.16));--blue:light-dark(#5a70bd,#9fb2ee);--coral:light-dark(#d9664d,#f3a08c);--pick:light-dark(#e6eafa,#3a3f6e);--sky1:light-dark(#c9bfd9,#2b2547);--sky2:light-dark(#e9b3c3,#4a2f4f);--sky3:light-dark(#8fa1d9,#273463);--glow1:light-dark(#f7dc8c,#a88a3c);--glow2:light-dark(#ee8a74,#a24f52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;background:linear-gradient(170deg,var(--sky1) 0%,var(--sky2) 45%,var(--sky3) 100%) fixed;background-color:var(--sky1)}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(38vmax 34vmax at 72% 30%,color-mix(in srgb,var(--glow2) 70%,transparent),transparent 70%),radial-gradient(30vmax 28vmax at 58% 36%,color-mix(in srgb,var(--glow1) 75%,transparent),transparent 70%),radial-gradient(60vmax 40vmax at 20% 100%,color-mix(in srgb,var(--sky3) 80%,transparent),transparent 70%)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;mix-blend-mode:overlay}
+.wrap{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:clamp(24px,5vw,56px) max(16px,4vw) 64px}
+.voices{display:flex;gap:10px;flex-wrap:wrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.voice{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+.voice select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px}
+.bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--card) 60%,transparent);overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--glow1),var(--glow2));transition:width .4s}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,40px)}
+.card h2{font-size:clamp(24px,4vw,32px);margin-bottom:10px}
+.lead{color:var(--soft);margin:0 0 22px}
+.lead b{color:var(--ink)}
+</style>
+<div class="glow"></div>
+<svg class="grain" aria-hidden="true" width="100%" height="100%"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+
+<main class="wrap">
+  <div class="top">
+    <h1>AI Fatigue Survey</h1>
+    <div class="voices">
+    <label class="voice">Reading speed
+      <select id="rate"><option value="0.8">Slow</option><option value="0.95" selected>Normal</option><option value="1.15">Fast</option></select>
+    </label>
+    <label class="voice">Voice
+      <select id="voicepick"><option value="">Best available</option></select>
+    </label>
+    </div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <section class="card" id="screen" aria-live="polite"></section>
+</main>
+
+<style>
+.q{border-top:1px solid var(--line);padding:20px 0 6px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.qh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.qh h3{font-size:18px;line-height:1.35;font-weight:600}
+.qn{color:var(--blue);margin-right:4px}
+.say{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.say:hover{border-color:var(--blue)}
+.say.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.say svg{width:20px;height:20px}
+.hint{font-size:15px;color:var(--soft);margin:4px 0 10px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 16px;border:1px solid var(--line);border-radius:16px;cursor:pointer;background:color-mix(in srgb,var(--card) 50%,transparent)}
+.opt:has(input:checked){background:var(--pick);border-color:var(--blue)}
+.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.lik .opt{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px;text-align:center;font-size:13px;line-height:1.2}
+.lik b{font-size:18px}
+.scale{font-size:15px;color:var(--soft);margin:0 0 6px}
+.txt{display:block;width:100%;margin-top:10px;font:inherit;font-size:16px;color:var(--ink);background:color-mix(in srgb,var(--card) 60%,transparent);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-height:48px}
+.req{color:var(--coral)}.opt-l{font-weight:400;font-size:15px;color:var(--soft)}
+.err{color:var(--coral);font-size:15px;min-height:1.4em;margin:6px 0 0}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{font:600 16px Lexend,system-ui,sans-serif;min-height:48px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.go{background:var(--ink);color:light-dark(#fff,#241e3a)}
+.back{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.def{background:color-mix(in srgb,var(--glow1) 22%,transparent);border-radius:18px;padding:14px 18px;margin:0 0 14px}
+.def p{margin:4px 0}
+.note{font-size:14px;color:var(--soft);margin-top:18px}
+@media(max-width:520px){.lik .opt span{display:none}.qh{flex-direction:column}.say{align-self:flex-start}}
+</style>
+
+<script>
+{
+const FORM="https://docs.google.com/forms/d/e/1FAIpQLSfnTYbCBhnvptfo81-wrSGstdQR0jIGwcfvWHrP47Y7a3T3OQ/viewform?usp=pp_url";
+const Q17_ID="";
+const LIK=["Strongly disagree","Disagree","Neutral","Agree","Strongly agree"];
+const Q={
+ q0:{e:"1427586324",n:"",t:"I have read the information above and agree to participate.",o:["Yes","No"]},
+ q1:{e:"1345436892",n:"Q1",t:"Which master's programme are you enrolled in?",o:["Industrial Management and Innovation","Digital Learning","Digital Service Innovation","Embedded and Intelligent Systems","Energy Smart Innovation in the Built Environment","Experience Design","Health, Welfare and Lifestyle","Information Technology – Data Science, AI and Machine Learning","Strategic Entrepreneurship for International Growth","Other"]},
+ q2:{e:"702811197",n:"Q2",t:"How much work experience did you have before starting this master's program?",o:["None","Less than 2 years","2-5 years","More than 5 years"]},
+ q3:{e:"1719782651",n:"",t:"Do you use generative AI tools for academic purposes?",h:"Academic purposes include, for example, summarising readings, explaining difficult concepts, brainstorming ideas, getting feedback on your writing, preparing for exams or helping with assignments.",o:["Yes (e.g., I sometimes or often use generative AI for at least one of the tasks above)","No (e.g., I never use generative AI for my studies, or I only use it for non-academic purposes)"]},
+ q4:{e:"1022001016",n:"Q4",t:"Which generative AI tools do you use for academic purposes? (Select all that apply)",multi:1,o:["ChatGPT","Claude","Microsoft Copilot","Gemini","NotebookLM","Perplexity","Other"]},
+ q5:{e:"652236927",n:"Q5",t:"During a typical week this semester, on how many days do you use generative AI tools for your coursework?",o:["1 day","2 days","3 days","4 days","5 days","6 days","7 days"]},
+ q6:{e:"1449822",opt:1,n:"Q6",t:"On a typical day when you use them, approximately how many hours do you spend using generative AI tools for your coursework?",o:["Less than 1 hour","1-2 hours","3-4 hours","More than 4 hours"]}
+};
+const ITEMS=[
+ ["1329789373","Long or numerous AI-generated responses make it difficult for me to process the information."],
+ ["2044711221","Checking and verifying AI-generated outputs leaves me mentally exhausted."],
+ ["1342074750","I turn to generative AI before trying to work through a task on my own."],
+ ["1545023317","Relying on generative AI has made me less confident in my own academic abilities."],
+ ["654661040","I feel guilty when my submitted work relies on AI-generated content."],
+ ["260932832","I worry that my AI-assisted work looks better than my actual understanding."],
+ ["1242202143","Reading AI-generated outputs on screen makes my eyes or head feel tired."],
+ ["1747972200","I feel physically drained after long sessions with generative AI tools."],
+ ["347056458","After using generative AI, I find it hard to be patient with slower learning materials such as textbooks."],
+ ["530131793","When using generative AI, I frequently switch between tabs or questions, which disrupts my focus."]
+];
+ITEMS.forEach((it,i)=>{Q["q"+(i+7)]={e:it[0],n:"Q"+(i+7),t:it[1],lik:1,opt:[0,8,9].includes(i)?1:0,o:["1","2","3","4","5"]}});
+
+const SCREENS=[
+ {id:"intro",title:"AI Fatigue",lead:"This survey is part of a methods project by Ashween Saini and Dinda Fitria Viranda in the course Research Design and Methods at Halmstad University. The project examines AI fatigue in the use of generative AI among final-year master's students.",def:1,after:"The survey takes approximately 5 minutes. Participation is voluntary, and you may stop at any time. Responses are anonymous, will be reported only in aggregated form, and will be used solely for this course project and deleted after the course is completed.",qs:["q0"]},
+ {id:"a",title:"Background",lead:"In this section, we ask a few short questions about your study programme, your work experience and the generative AI tools you use for academic purposes.",qs:["q1","q2","q3"]},
+ {id:"b",title:"Generative AI Use",lead:"In this section, we ask which generative AI tools you use, and how often and how long you use them for your coursework. Please think about a typical week during this semester. There are no right or wrong answers.",qs:["q4","q5","q6"]},
+ {id:"c",title:"Perceived AI Fatigue",lead:"In this section, we ask how you feel when using generative AI tools for your studies, including mental, physical and motivational aspects. Please answer based on your own experience, even if you use these tools only occasionally. Please indicate how much you agree with each statement.",scale:1,qs:ITEMS.map((_,i)=>"q"+(i+7))},
+ {id:"d",title:"Final Comments",lead:"In this final section, you are welcome to share anything else about your experience with generative AI that the previous questions did not cover. This question is optional, but encouraged.",text:1,qs:[]},
+ {id:"end",title:"Thank You",qs:[]}
+];
+const DEF="Generative AI refers to AI tools that create new content, such as text, summaries, images or code, in response to a user's prompt (e.g., ChatGPT, Claude, Microsoft Copilot, Gemini, NotebookLM). AI fatigue refers to the mental, emotional and physical strain that can build up from sustained use of AI tools in academic work, for example feeling overloaded, less motivated or tired after using them.";
+
+const ans={};let cur=0;let stop="";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const sayBtn=(key,label)=>`<button class="say" type="button" data-say="${key}" aria-label="Listen: ${esc(label)}">${ICON}<span>Listen</span></button>`;
+
+function spokenFor(key){
+ if(key.startsWith("lead:")){const s=SCREENS[+key.slice(5)];return [s.title,s.lead,s.def?DEF:"",s.after||"",s.scale?"For each statement, choose 1 for strongly disagree, up to 5 for strongly agree.":""].join(". ")}
+ if(key==="q17")return "Question 17. Is there anything else you would like to add about your experience of using generative AI tools in your studies? This question is optional. Type your answer in the text box.";
+ const q=Q[key];
+ if(q.lik)return q.t+". Choose 1, strongly disagree; 2, disagree; 3, neutral; 4, agree; or 5, strongly agree.";
+ return q.t+". "+(q.h?q.h+" ":"")+"Options: "+q.o.join("; ")+".";
+}
+const FEMALE=/samantha|ava|allison|susan|zoe|karen|moira|tessa|serena|kate|stephanie|martha|fiona|victoria|aria|jenny|sonia|libby|michelle|emma|ana|natasha|clara|hazel|zira|female|google uk english female|google us english/i;
+const SMOOTH=/natural|neural|premium|enhanced|online/i;
+function voices(){return (window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang))}
+function score(v){return (SMOOTH.test(v.name)?4:0)+(FEMALE.test(v.name)?3:0)+(/^en(-|_)(GB|US)/i.test(v.lang)?1:0)-(/male\b|daniel|fred|alex|david|mark|george|ryan|guy|thomas|arthur|oliver/i.test(v.name)&&!/female/i.test(v.name)?3:0)}
+function pickVoice(){const all=voices();const sel=$("#voicepick");if(sel&&sel.value){const v=all.find(v=>v.name===sel.value);if(v)return v}return all.slice().sort((a,b)=>score(b)-score(a))[0]||null}
+function fillVoices(){const sel=$("#voicepick");if(!sel)return;const all=voices().sort((a,b)=>score(b)-score(a));if(!all.length)return;const keep=sel.value;sel.innerHTML='<option value="">Best available</option>'+all.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/^Microsoft |^Google /,""))}</option>`).join("");if(keep)sel.value=keep}
+let speaking=null;
+function speak(key,btn){
+ const ss=window.speechSynthesis;
+ if(!ss){$(".err")&&($(".err").textContent="Read-aloud is not supported in this browser. Try Chrome, Edge or Safari.");return}
+ const again=speaking===btn;ss.cancel();document.querySelectorAll(".say.on").forEach(b=>b.classList.remove("on"));speaking=null;
+ if(again)return;
+ const u=new SpeechSynthesisUtterance(spokenFor(key));
+ u.lang="en-GB";u.rate=+$("#rate").value;
+ const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.pitch=1.05;
+ u.onend=u.onerror=()=>{btn.classList.remove("on");if(speaking===btn)speaking=null};
+ btn.classList.add("on");speaking=btn;ss.speak(u);
+}
+
+function qHtml(key){
+ const q=Q[key];const type=q.multi?"checkbox":"radio";const val=ans[key];
+ const opts=q.o.map((o,i)=>{const on=q.multi?(val||[]).includes(o):val===o;return `<label class="opt"><input type="${type}" name="${key}" value="${esc(o)}" ${on?"checked":""}>${q.lik?`<b>${o}</b><span>${LIK[i]}</span>`:`<span>${esc(o)}</span>`}</label>`}).join("");
+ const hasO=q.multi?(val||[]).includes("Other"):val==="Other";const other=hasO?`<input class="txt" id="${key}other" type="text" placeholder="Please specify" value="${esc(ans[key+"other"]||"")}" aria-label="Other, please specify">`:"";
+ return `<div class="q"><div class="qh"><h3 id="h-${key}">${q.n?`<span class="qn">${q.n}.</span>`:""}${esc(q.t)}${q.opt?' <span class="opt-l">(optional)</span>':' <span class="req" aria-label="required">*</span>'}</h3>${sayBtn(key,q.t)}</div>${q.h?`<p class="hint">${esc(q.h)}</p>`:""}<div class="${q.lik?"lik":"opts"}" role="${q.multi?"group":"radiogroup"}" aria-labelledby="h-${key}">${opts}</div>${other}</div>`;
+}
+
+function link(){
+ const p=[];
+ for(const k in Q){const v=ans[k];if(v==null)continue;(Array.isArray(v)?v:[v]).forEach(x=>{if(x==="Other"){p.push("entry."+Q[k].e+"=__other_option__");p.push("entry."+Q[k].e+".other_option_response="+encodeURIComponent(ans[k+"other"]||""))}else p.push("entry."+Q[k].e+"="+encodeURIComponent(x))})}
+ if(Q17_ID&&ans.q17)p.push("entry."+Q17_ID+"="+encodeURIComponent(ans.q17));
+ return FORM+(p.length?"&"+p.join("&"):"");
+}
+
+function render(keep){
+ const s=SCREENS[cur];const box=$("#screen");
+ $("#prog").style.width=Math.round(cur/(SCREENS.length-1)*100)+"%";
+ if(s.id==="end"){
+  const msg=stop==="consent"?"You chose not to take part. Thank you for your time. You can close this page now.":stop==="nouse"?"Thank you! Since you do not use generative AI tools for academic purposes, you do not need to answer the remaining questions.":"We truly appreciate the time you took to complete this survey! Your responses will help us understand how final-year master's students experience generative AI in their studies. One last step: your answers have been copied into our Google Form. Open it, check your answers, and click Submit.";
+  box.innerHTML=`<h2>${stop==="consent"?"Thank you":"Thank You"}</h2><p class="lead">${msg}</p>${stop==="consent"?"":`<p class="lead">In the form, click <b>Next</b> through the sections and then <b>Submit</b>. Your answers will only be saved once you click Submit there.</p>`}${!stop&&!Q17_ID&&ans.q17?`<div class="def"><p><b>Your final comment:</b> please paste it into Q17 in the form.</p><button class="btn back" type="button" id="copy17">Copy my comment</button> <span id="copied" class="opt-l"></span></div>`:""}<div class="nav"><button class="btn back" type="button" id="prev">Back</button>${stop==="consent"?"":`<a class="btn go" href="${esc(link())}" target="_blank" rel="noopener">Continue to submit</a>`}</div><p class="note">If you have any questions, please contact Ashween Saini (ashsai25@student.hh.se) or Dinda Fitria Viranda (dinvir25@student.hh.se).</p>`;
+ }else{
+  box.innerHTML=`<div class="qh"><h2>${esc(s.title)}</h2>${sayBtn("lead:"+cur,s.title)}</div><p class="lead">${esc(s.lead)}</p>${s.def?`<div class="def"><p><b>Generative AI</b> refers to AI tools that create new content, such as text, summaries, images or code, in response to a user's prompt (e.g., ChatGPT, Claude, Microsoft Copilot, Gemini, NotebookLM).</p><p><b>AI fatigue</b> refers to the mental, emotional and physical strain that can build up from sustained use of AI tools in academic work, for example feeling overloaded, less motivated or tired after using them.</p></div><p class="lead">${esc(s.after)}</p>`:""}${s.scale?`<p class="scale">1 = Strongly disagree, 2 = Disagree, 3 = Neutral, 4 = Agree, 5 = Strongly agree</p>`:""}${s.qs.map(qHtml).join("")}${s.text?`<div class="q"><div class="qh"><h3 id="h-q17"><span class="qn">Q17.</span>Is there anything else you would like to add about your experience of using generative AI tools in your studies? <span class="opt-l">(optional)</span></h3>${sayBtn("q17","Q17")}</div><textarea class="txt" id="q17" rows="5" aria-labelledby="h-q17">${esc(ans.q17||"")}</textarea></div>`:""}<p class="err" role="alert"></p><div class="nav">${cur?`<button class="btn back" type="button" id="prev">Back</button>`:"<span></span>"}<button class="btn go" type="button" id="next">Next</button></div>`;
+ }
+ if(!keep)box.scrollIntoView({block:"start",behavior:"smooth"});
+}
+
+document.addEventListener("input",e=>{if(/^q\d+other$/.test(e.target.id))ans[e.target.id]=e.target.value;if(e.target.id==="q17")ans.q17=e.target.value});
+document.addEventListener("change",e=>{
+ const t=e.target;if(!t.name||!Q[t.name])return;const q=Q[t.name];
+ const before=JSON.stringify(ans[t.name]||"").includes("Other");if(q.multi)ans[t.name]=[...document.querySelectorAll(`input[name="${t.name}"]:checked`)].map(i=>i.value);else ans[t.name]=t.value;const after=JSON.stringify(ans[t.name]||"").includes("Other");if(before!==after){render(1);if(after)$("#"+t.name+"other").focus()}
+});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button,a");if(!b)return;
+ if(b.dataset.say){speak(b.dataset.say,b);return}
+ if(b.id==="copy17"){navigator.clipboard.writeText(ans.q17||"").then(()=>{$("#copied").textContent="Copied. Paste it into Q17 in the form."},()=>{$("#copied").textContent="Copy did not work. Please type your comment in Q17 in the form."});return}
+ if(b.id==="prev"){window.speechSynthesis&&speechSynthesis.cancel();if(SCREENS[cur].id==="end"){cur=stop==="consent"?0:stop==="nouse"?1:SCREENS.length-2;stop=""}else cur--;render();return}
+ if(b.id==="next"){
+  const s=SCREENS[cur];const miss=s.qs.filter(k=>{if(Q[k].opt)return false;const v=ans[k];return v==null||(Array.isArray(v)&&!v.length)});
+  if(miss.length){$(".err").textContent="Please answer "+miss.map(k=>Q[k].n||(k==="q0"?"the consent question":"the question on academic use")).join(", ")+" to continue.";return}
+  window.speechSynthesis&&speechSynthesis.cancel();
+  if(s.id==="intro"&&ans.q0==="No"){stop="consent";cur=SCREENS.length-1}
+  else if(s.id==="a"&&ans.q3.startsWith("No")){stop="nouse";["q4","q5","q6",...ITEMS.map((_,i)=>"q"+(i+7)),"q17","q4other"].forEach(k=>delete ans[k]);cur=SCREENS.length-1}
+  else{stop="";cur++}
+  render();
+ }
+});
+if(window.speechSynthesis){fillVoices();speechSynthesis.onvoiceschanged=fillVoices}
+render();
+}
+</script>
+</body>
+</html>
