@@ -104,7 +104,7 @@ const Q={
  q3:{e:"1719782651",n:"",t:"Do you use generative AI tools for academic purposes?",h:"Academic purposes include, for example, summarising readings, explaining difficult concepts, brainstorming ideas, getting feedback on your writing, preparing for exams or helping with assignments.",o:["Yes (e.g., I sometimes or often use generative AI for at least one of the tasks above)","No (e.g., I never use generative AI for my studies, or I only use it for non-academic purposes)"]},
  q4:{e:"1022001016",n:"Q4",t:"Which generative AI tools do you use for academic purposes? (Select all that apply)",multi:1,o:["ChatGPT","Claude","Microsoft Copilot","Gemini","NotebookLM","Perplexity","Other"]},
  q5:{e:"652236927",n:"Q5",t:"During a typical week this semester, on how many days do you use generative AI tools for your coursework?",o:["1 day","2 days","3 days","4 days","5 days","6 days","7 days"]},
- q6:{e:"1449822",opt:1,n:"Q6",t:"On a typical day when you use them, approximately how many hours do you spend using generative AI tools for your coursework?",o:["Less than 1 hour","1-2 hours","3-4 hours","More than 4 hours"]}
+ q6:{e:"1449822",n:"Q6",t:"On a typical day when you use them, approximately how many hours do you spend using generative AI tools for your coursework?",o:["Less than 1 hour","1-2 hours","3-4 hours","More than 4 hours"]}
 };
 const ITEMS=[
  ["1329789373","Long or numerous AI-generated responses make it difficult for me to process the information."],
@@ -118,7 +118,7 @@ const ITEMS=[
  ["347056458","After using generative AI, I find it hard to be patient with slower learning materials such as textbooks."],
  ["530131793","When using generative AI, I frequently switch between tabs or questions, which disrupts my focus."]
 ];
-ITEMS.forEach((it,i)=>{Q["q"+(i+7)]={e:it[0],n:"Q"+(i+7),t:it[1],lik:1,opt:[0,8,9].includes(i)?1:0,o:["1","2","3","4","5"]}});
+ITEMS.forEach((it,i)=>{Q["q"+(i+7)]={e:it[0],n:"Q"+(i+7),t:it[1],lik:1,o:["1","2","3","4","5"]}});
 
 const SCREENS=[
  {id:"intro",title:"AI Fatigue",lead:"This survey is part of a methods project by Ashween Saini and Dinda Fitria Viranda in the course Research Design and Methods at Halmstad University. The project examines AI fatigue in the use of generative AI among final-year master's students.",def:1,after:"The survey takes approximately 5 minutes. Participation is voluntary, and you may stop at any time. Responses are anonymous, will be reported only in aggregated form, and will be used solely for this course project and deleted after the course is completed.",qs:["q0"]},
