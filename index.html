@@ -48,7 +48,7 @@ h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:600;letter-spacing:
     <h1>AI Fatigue Survey</h1>
     <div class="voices">
     <label class="voice">Reading speed
-      <select id="rate"><option value="0.8">Slow</option><option value="0.95" selected>Normal</option><option value="1.15">Fast</option></select>
+      <select id="rate"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.15">Fast</option></select>
     </label>
     <label class="voice">Voice
       <select id="voicepick"><option value="">Best available</option></select>
@@ -141,27 +141,29 @@ function spokenFor(key){
  if(key==="q17")return "Question 17. Is there anything else you would like to add about your experience of using generative AI tools in your studies? This question is optional. Type your answer in the text box.";
  const q=Q[key];
  if(q.lik)return q.t+". Choose 1, strongly disagree; 2, disagree; 3, neutral; 4, agree; or 5, strongly agree.";
- return q.t+". "+(q.h?q.h+" ":"")+"Options: "+q.o.join("; ")+".";
+ return q.t+". "+(q.h?q.h+" ":"")+"The options are. "+q.o.join(". ")+".";
 }
 const FEMALE=/samantha|ava|allison|susan|zoe|karen|moira|tessa|serena|kate|stephanie|martha|fiona|victoria|aria|jenny|sonia|libby|michelle|emma|ana|natasha|clara|hazel|zira|female|google uk english female|google us english/i;
 const SMOOTH=/natural|neural|premium|enhanced|online/i;
 const MALE=/\b(daniel|fred|alex|david|mark|george|ryan|guy|thomas|arthur|oliver|aaron|gordon|lee|rishi|reed|rocko|grandpa|eddy|ralph|albert|junior|male)\b/i;
 const NOVELTY=/bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|grandma|sandy|shelley|flo\b/i;
 function voices(){const seen=new Set();return (window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>{if(!/^en/i.test(v.lang)||NOVELTY.test(v.name)||(MALE.test(v.name)&&!/female/i.test(v.name)))return false;const k=v.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
-function score(v){return (SMOOTH.test(v.name)?4:0)+(FEMALE.test(v.name)?3:0)+(/^en(-|_)(GB|US)/i.test(v.lang)?1:0)-(/male\b|daniel|fred|alex|david|mark|george|ryan|guy|thomas|arthur|oliver/i.test(v.name)&&!/female/i.test(v.name)?3:0)}
+function score(v){return (v.localService?2:0)+(SMOOTH.test(v.name)?4:0)+(FEMALE.test(v.name)?3:0)+(/^en(-|_)(GB|US)/i.test(v.lang)?1:0)-(/male\b|daniel|fred|alex|david|mark|george|ryan|guy|thomas|arthur|oliver/i.test(v.name)&&!/female/i.test(v.name)?3:0)}
 function pickVoice(){const all=voices();const sel=$("#voicepick");if(sel&&sel.value){const v=all.find(v=>v.name===sel.value);if(v)return v}return all.slice().sort((a,b)=>score(b)-score(a))[0]||null}
 function fillVoices(){const sel=$("#voicepick");if(!sel)return;const all=voices().sort((a,b)=>score(b)-score(a)).slice(0,8);if(!all.length)return;const keep=sel.value;sel.innerHTML='<option value="">Best available</option>'+all.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/^Microsoft |^Google /,""))}</option>`).join("");if(keep)sel.value=keep}
+function clean(t){return t.replace(/e\.g\.,?/gi,"for example,").replace(/(\d)\s*-\s*(\d)/g,"$1 to $2").replace(/[–—]/g,", ").replace(/[()]/g,", ").replace(/\bQ(\d+)\b/g,"Question $1").replace(/ChatGPT/g,"Chat G P T").replace(/NotebookLM/g,"Notebook L M").replace(/\bAI\b/g,"A I").replace(/;/g,".").replace(/\s+/g," ").replace(/\s+([,.])/g,"$1").replace(/,(\s*,)+/g,",").replace(/,\s*\./g,".").trim()}
+function chunks(t){return clean(t).match(/[^.!?]+[.!?]*/g).map(x=>x.trim()).filter(x=>x.length>1)}
 let speaking=null;
 function speak(key,btn){
  const ss=window.speechSynthesis;
  if(!ss){$(".err")&&($(".err").textContent="Read-aloud is not supported in this browser. Try Chrome, Edge or Safari.");return}
  const again=speaking===btn;ss.cancel();document.querySelectorAll(".say.on").forEach(b=>b.classList.remove("on"));speaking=null;
  if(again)return;
- const u=new SpeechSynthesisUtterance(spokenFor(key));
- u.lang="en-GB";u.rate=+$("#rate").value;
- const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.pitch=1.05;
- u.onend=u.onerror=()=>{btn.classList.remove("on");if(speaking===btn)speaking=null};
- btn.classList.add("on");speaking=btn;ss.speak(u);
+ const parts=chunks(spokenFor(key));const v=pickVoice();
+ btn.classList.add("on");speaking=btn;
+ parts.forEach((txt,i)=>{const u=new SpeechSynthesisUtterance(txt);u.rate=+$("#rate").value;u.pitch=1;u.volume=1;if(v){u.voice=v;u.lang=v.lang}else u.lang="en-GB";
+  if(i===parts.length-1)u.onend=u.onerror=()=>{btn.classList.remove("on");if(speaking===btn)speaking=null};
+  ss.speak(u)});
 }
 
 function qHtml(key){
